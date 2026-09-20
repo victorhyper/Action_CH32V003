@@ -1,0 +1,31 @@
+/Users/sky/Desktop/开发板/Action_CH32V003/output/node_A/build/core/ch32/clock.c.o: \
+ /Users/sky/Library/Arduino15/packages/WCH/hardware/ch32v/1.0.4/cores/arduino/ch32/clock.c \
+ /Users/sky/Library/Arduino15/packages/WCH/hardware/ch32v/1.0.4/cores/arduino/ch32/backup.h \
+ /Users/sky/Library/Arduino15/packages/WCH/hardware/ch32v/1.0.4/cores/arduino/ch32/ch32_def.h \
+ /Users/sky/Library/Arduino15/packages/WCH/hardware/ch32v/1.0.4/system/CH32V00x/SRC/Peripheral/inc/ch32v00x.h \
+ /Users/sky/Library/Arduino15/packages/WCH/hardware/ch32v/1.0.4/system/CH32V00x/SRC/Core/core_riscv.h \
+ /Users/sky/Library/Arduino15/packages/WCH/hardware/ch32v/1.0.4/system/CH32V00x/USER/system_ch32v00x.h \
+ /Users/sky/Library/Arduino15/packages/WCH/hardware/ch32v/1.0.4/system/CH32V00x/USER/ch32v00x_conf.h \
+ /Users/sky/Library/Arduino15/packages/WCH/hardware/ch32v/1.0.4/system/CH32V00x/SRC/Peripheral/inc/ch32v00x_adc.h \
+ /Users/sky/Library/Arduino15/packages/WCH/hardware/ch32v/1.0.4/system/CH32V00x/SRC/Peripheral/inc/ch32v00x_dbgmcu.h \
+ /Users/sky/Library/Arduino15/packages/WCH/hardware/ch32v/1.0.4/system/CH32V00x/SRC/Peripheral/inc/ch32v00x_dma.h \
+ /Users/sky/Library/Arduino15/packages/WCH/hardware/ch32v/1.0.4/system/CH32V00x/SRC/Peripheral/inc/ch32v00x_exti.h \
+ /Users/sky/Library/Arduino15/packages/WCH/hardware/ch32v/1.0.4/system/CH32V00x/SRC/Peripheral/inc/ch32v00x_flash.h \
+ /Users/sky/Library/Arduino15/packages/WCH/hardware/ch32v/1.0.4/system/CH32V00x/SRC/Peripheral/inc/ch32v00x_gpio.h \
+ /Users/sky/Library/Arduino15/packages/WCH/hardware/ch32v/1.0.4/system/CH32V00x/SRC/Peripheral/inc/ch32v00x_i2c.h \
+ /Users/sky/Library/Arduino15/packages/WCH/hardware/ch32v/1.0.4/system/CH32V00x/USER/ch32v00x_it.h \
+ /Users/sky/Library/Arduino15/packages/WCH/hardware/ch32v/1.0.4/system/CH32V00x/SRC/Debug/debug.h \
+ /Users/sky/Library/Arduino15/packages/WCH/hardware/ch32v/1.0.4/system/CH32V00x/SRC/Peripheral/inc/ch32v00x_iwdg.h \
+ /Users/sky/Library/Arduino15/packages/WCH/hardware/ch32v/1.0.4/system/CH32V00x/SRC/Peripheral/inc/ch32v00x_misc.h \
+ /Users/sky/Library/Arduino15/packages/WCH/hardware/ch32v/1.0.4/system/CH32V00x/SRC/Peripheral/inc/ch32v00x_pwr.h \
+ /Users/sky/Library/Arduino15/packages/WCH/hardware/ch32v/1.0.4/system/CH32V00x/SRC/Peripheral/inc/ch32v00x_rcc.h \
+ /Users/sky/Library/Arduino15/packages/WCH/hardware/ch32v/1.0.4/system/CH32V00x/SRC/Peripheral/inc/ch32v00x_spi.h \
+ /Users/sky/Library/Arduino15/packages/WCH/hardware/ch32v/1.0.4/system/CH32V00x/SRC/Peripheral/inc/ch32v00x_tim.h \
+ /Users/sky/Library/Arduino15/packages/WCH/hardware/ch32v/1.0.4/system/CH32V00x/SRC/Peripheral/inc/ch32v00x_usart.h \
+ /Users/sky/Library/Arduino15/packages/WCH/hardware/ch32v/1.0.4/system/CH32V00x/SRC/Peripheral/inc/ch32v00x_wwdg.h \
+ /Users/sky/Library/Arduino15/packages/WCH/hardware/ch32v/1.0.4/system/CH32V00x/SRC/Peripheral/inc/ch32v00x_opa.h \
+ /Users/sky/Library/Arduino15/packages/WCH/hardware/ch32v/1.0.4/system/CH32V00x/SRC/Peripheral/inc/ch32v00x.h \
+ /Users/sky/Library/Arduino15/packages/WCH/hardware/ch32v/1.0.4/cores/arduino/ch32/lib/ch32yyxx_rtc.h \
+ /Users/sky/Library/Arduino15/packages/WCH/hardware/ch32v/1.0.4/cores/arduino/ch32/clock.h \
+ /Users/sky/Library/Arduino15/packages/WCH/hardware/ch32v/1.0.4/cores/arduino/ch32/lib/core_riscv_ch32yyxx.h \
+ /Users/sky/Library/Arduino15/packages/WCH/hardware/ch32v/1.0.4/cores/arduino/ch32/lib/ch32yyxx_rcc.h

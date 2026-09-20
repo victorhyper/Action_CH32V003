@@ -1,0 +1,10 @@
+{
+  "additionalFiles": "../..,../..,../..,../..,../..,../..",
+  "builtInLibrariesFolders": "/Users/sky/Library/Arduino15/libraries",
+  "compiler.optimization_flags": "",
+  "customBuildProperties": "compiler.c.extra_flags=-DSYSCLK_FREQ_48MHZ_HSI=48000000,build.extra_flags=-DACTION_HSI_CLOCK=1 -DACTION_NODE_ID=2",
+  "fqbn": "WCH:ch32v:CH32V00x_EVT",
+  "hardwareFolders": "/Users/sky/Library/Arduino15/packages/WCH/hardware/ch32v/1.0.4,/Users/sky/Library/Arduino15/packages/WCH/hardware/ch32v/1.0.4",
+  "otherLibrariesFolders": "/Users/sky/Documents/Arduino/libraries",
+  "sketchLocation": "/Users/sky/Desktop/开发板/Action_CH32V003/firmware/ActionNode"
+}

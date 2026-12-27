@@ -1,71 +1,7 @@
-# BEGIN ACTION11 MANAGED
-menu.actionnode=Action Node
-action11.name=Action 1.1 CH32V003 (internal 48MHz)
-action11.build.core=arduino
-action11.build.board=CH32V00x_EVT
-action11.upload.maximum_size=0
-action11.upload.maximum_data_size=0
-action11.build.variant_h=variant_{build.board}.h
-action11.menu.pnum.CH32V003F4=CH32V003F4 EVT
-action11.menu.pnum.CH32V003F4.node=NODE_V003F4
-action11.menu.pnum.CH32V003F4.upload.maximum_size=16384
-action11.menu.pnum.CH32V003F4.upload.maximum_data_size=2048
-action11.menu.pnum.CH32V003F4.build.mcu=QingKe-V2
-action11.menu.pnum.CH32V003F4.build.board=CH32V003F4
-action11.menu.pnum.CH32V003F4.build.series=CH32V00x
-action11.menu.pnum.CH32V003F4.build.variant=CH32V00x/CH32V003F4
-action11.menu.pnum.CH32V003F4.build.chip=CH32V003F4
-action11.menu.pnum.CH32V003F4.build.march=rv32ecxw
-action11.menu.pnum.CH32V003F4.build.mabi=ilp32e
-action11.menu.pnum.CH32V003F4.build.math_lib_gcc=-lm 
-action11.menu.pnum.CH32V003F4.build.IQ_math_RV32=
-action11.menu.pnum.CH32V003F4.build.ch_extra_lib=-lprintf
-action11.menu.upload_method.swdMethod=WCH-SWD
-action11.menu.upload_method.swdMethod.upload.protocol=
-action11.menu.upload_method.swdMethod.upload.options=
-action11.menu.upload_method.swdMethod.upload.tool=WCH_linkE
-action11.menu.opt.osstd=Smallest (-Os default)
-action11.menu.opt.osstd.build.flags.optimize=-Os 
-action11.menu.opt.oslto=Smallest (-Os) with LTO
-action11.menu.opt.oslto.build.flags.optimize=-Os -flto
-action11.menu.opt.o1std=Fast (-O1)
-action11.menu.opt.o1std.build.flags.optimize=-O1
-action11.menu.opt.o1lto=Fast (-O1) with LTO
-action11.menu.opt.o1lto.build.flags.optimize=-O1 -flto
-action11.menu.opt.o2std=Faster (-O2)
-action11.menu.opt.o2std.build.flags.optimize=-O2
-action11.menu.opt.o2lto=Faster (-O2) with LTO
-action11.menu.opt.o2lto.build.flags.optimize=-O2 -flto
-action11.menu.opt.o3std=Fastest (-O3)
-action11.menu.opt.o3std.build.flags.optimize=-O3
-action11.menu.opt.o3lto=Fastest (-O3) with LTO
-action11.menu.opt.o3lto.build.flags.optimize=-O3 -flto
-action11.menu.opt.ogstd=Debug (-Og)
-action11.menu.opt.ogstd.build.flags.optimize=-Og
-action11.menu.opt.o0std=No Optimization (-O0)
-action11.menu.opt.o0std.build.flags.optimize=-O0
-action11.menu.dbg.none=None
-action11.menu.dbg.none.build.flags.debug=-DNDEBUG 
-action11.menu.dbg.enable_sym=Symbols Enabled (-g)
-action11.menu.dbg.enable_sym.build.flags.debug=-g -DNDEBUG
-action11.menu.dbg.enable_log=Core logs Enabled
-action11.menu.dbg.enable_log.build.flags.debug=
-action11.menu.dbg.enable_all=Core Logs and Symbols Enabled (-g)
-action11.menu.dbg.enable_all.build.flags.debug=-g
-action11.menu.rtlib.nano=Newlib Nano (default)
-action11.menu.rtlib.nano.build.flags.ldflags=--specs=nano.specs --specs=nosys.specs
-action11.menu.rtlib.nanofp=Newlib Nano + Float Printf
-action11.menu.rtlib.nanofp.build.flags.ldflags=--specs=nano.specs --specs=nosys.specs -u _printf_float
-action11.menu.rtlib.nanofs=Newlib Nano + Float Scanf
-action11.menu.rtlib.nanofs.build.flags.ldflags=--specs=nano.specs --specs=nosys.specs -u _scanf_float
-action11.menu.rtlib.nanofps=Newlib Nano + Float Printf/Scanf
-action11.menu.rtlib.nanofps.build.flags.ldflags=--specs=nano.specs --specs=nosys.specs -u _printf_float -u _scanf_float
-action11.menu.rtlib.full=Newlib Standard
-action11.menu.rtlib.full.build.flags.ldflags=--specs=nosys.specs
-action11.compiler.c.extra_flags=-DSYSCLK_FREQ_48MHZ_HSI=48000000
-action11.menu.actionnode.A=CH32_A / M1-M2 / Servo1-2 / 0x31
-action11.menu.actionnode.A.build.extra_flags=-DACTION_HSI_CLOCK=1 -DACTION_NODE_ID=1
-action11.menu.actionnode.B=CH32_B / M3-M4 / Servo3-4 / 0x32
-action11.menu.actionnode.B.build.extra_flags=-DACTION_HSI_CLOCK=1 -DACTION_NODE_ID=2
-action11.tools.WCH_linkE.upload.pattern="/usr/bin/python3" "/Users/sky/Desktop/开发板/Action_CH32V003/tools/upload.py" --openocd "{path}{cmd}" --config "{upload.config}" --elf "{build.path}/{build.project_name}.elf"
-# END ACTION11 MANAGED
+Rev10：使用 tools/install_arduino_board.py 在本机生成 boards.local.txt。
+固定 WCH:ch32v@1.0.4、CH32V003F4 EVT，只保留这一芯片选项。
+A/B 通过 actionnode 菜单显式传入 -DACTION_NODE_ID=1 或 2；
+内部48MHz编译宏 -DACTION_HSI_CLOCK=1、-DSYSCLK_FREQ_48MHZ_HSI=48000000。
+使用 ARDUINO_DATA_DIR 可指定 Arduino 数据目录。脚本备份并维护本地受管
+区段，绝不将真实的本机路径写回仓库。
+命令行推荐 python3 tools/build.py，固定 FQBN 及 core 并产出两节点 profile/SHA。

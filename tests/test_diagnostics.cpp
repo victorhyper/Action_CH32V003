@@ -10,7 +10,7 @@ int diagnosticsTests(){
  for(int i=0;i<100;i++){
   log.poll(data0,data1);uint8_t n=data0&255;if(!n)break;assert(n<=7);
   uint8_t chars[7]={uint8_t(data0>>8),uint8_t(data0>>16),uint8_t(data0>>24),uint8_t(data1),uint8_t(data1>>8),uint8_t(data1>>16),uint8_t(data1>>24)};
-  for(uint8_t j=0;j<n;j++)result+=char(chars[j]);data0=0;
+  for(uint8_t j=0;j<n;j++){result+=char(chars[j]);}data0=0;
  }
  assert(result.find("node=A")!=std::string::npos&&result.find("BOOT_SAFE")!=std::string::npos);
  data0=0x123;data1=0x456;

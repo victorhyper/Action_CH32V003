@@ -1,0 +1,10 @@
+.....flash error
+..verified
+Firmware upload completed. Enabling SDI logging separately...
+Info : SDI_PRINTF  ENABLE
+SDI logging enabled. Open the WCH-LinkE serial port.
+..
+----------------------------------------------------------------------
+Ran 9 tests in 0.004s
+
+OK

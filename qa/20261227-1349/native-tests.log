@@ -1,0 +1,6 @@
+controller tests passed
+transport tests passed
+Rev10 regressions: urgent/stale STOP, combined I2C flags, exact ISR leases, late compare, bus fault, independent watchdog and DMA missed-rise containment passed
+Rev10 DMA frame model: 28 intact pulses at 20ms spacing, randomized requests and 0..1500us IRQ latency; actual silicon waveform still untested
+hardware integration tests passed (register model; no electrical claims)
+nonblocking SDI diagnostics tests passed

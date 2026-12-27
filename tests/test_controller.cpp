@@ -47,7 +47,7 @@ static void bootAndAutonomousLedPatterns(uint8_t node,uint32_t boot) {
  }
  c.setHardwareFault(FAULT_OVERCURRENT,boot+2700u);assert(c.state()==SELFTEST_FAULT);
  for(uint32_t elapsed=2700;elapsed<4700;elapsed++)assert(c.led(boot+elapsed)==(elapsed%200u<100u));
- c.tick(boot+10000u);assert(c.state()==WAIT_MASTER);safe(c);
+ c.tick(boot+10000u);assert(c.state()==SELFTEST_FAULT);safe(c);
  for(uint32_t elapsed=10000;elapsed<12000;elapsed++)assert(c.led(boot+elapsed)==(elapsed%200u<100u));
  Controller waiting(node);waiting.begin(boot);waiting.tick(boot+10000u);
  assert(waiting.state()==WAIT_MASTER);safe(waiting);
@@ -77,7 +77,7 @@ int controllerTests() {
   assert(c.receive(command(node,GET_STATUS),10001));assert(c.state()==WAIT_MASTER);
   assert(c.receive(command(node,HELLO),10002));assert(c.state()==SLAVE_ACTIVE);safe(c);
   Frame full=motion(node,100,-100,1500,1500,2);assert(validFrame(full,node));assert(c.receive(full,10002));c.tick(10002);assert(c.motor(0)==100&&c.motor(1)==-100);
-  uint8_t revStatus[STATUS_SIZE];c.status(revStatus);assert(revStatus[22]==9);
+  uint8_t revStatus[STATUS_SIZE];c.status(revStatus);assert(revStatus[22]==FIRMWARE_REVISION);
   assert(c.receive(motion(node,25,-25,1300,1700,3),10003));c.tick(10003);assert(c.motor(0)==25&&c.motor(1)==-25);
   assert(c.receive(motion(node,-25,25,1500,1500,4),10004));c.tick(10004);assert(!c.motor(0)&&!c.motor(1));
   c.tick(10103);assert(!c.motor(0)&&!c.motor(1));c.tick(10104);assert(c.motor(0)==-25&&c.motor(1)==25);
@@ -102,7 +102,7 @@ int controllerTests() {
  Controller late(1);late.begin(0);late.tick(9000);late.tick(10000);assert(late.state()==WAIT_MASTER);safe(late);
  Controller rollover(2);rollover.begin(0xFFFFFF00u);rollover.tick(0xFFFFFF00u+10000u);assert(rollover.state()==WAIT_MASTER);
  assert(rollover.receive(command(2,HELLO,254),0xFFFFFFF0u));assert(rollover.receive(command(2,HEARTBEAT,255),0x20u));assert(rollover.receive(command(2,HEARTBEAT,0),0x30u));rollover.tick(0x224u);assert(rollover.state()==SLAVE_FAILSAFE);
- Controller fault(1);fault.begin(0);fault.tick(700);fault.setHardwareFault(FAULT_OVERCURRENT,800);assert(fault.state()==SELFTEST_FAULT);safe(fault);assert(fault.led(800));assert(!fault.led(900));fault.tick(10000);assert(fault.state()==WAIT_MASTER);
+ Controller fault(1);fault.begin(0);fault.tick(700);fault.setHardwareFault(FAULT_OVERCURRENT,800);assert(fault.state()==SELFTEST_FAULT);safe(fault);assert(fault.led(800));assert(!fault.led(900));fault.tick(10000);assert(fault.state()==SELFTEST_FAULT);
  Controller warm(1);warm.begin(0,true);assert(warm.state()==SLAVE_FAILSAFE);safe(warm);assert(warm.receive(command(1,HELLO),1));assert(warm.state()==SLAVE_ACTIVE);
  Controller more(1);more.begin(0);assert(more.receive(command(1,HELLO,1),10));
  assert(more.receive(motion(1,20,20,1300,1700,2),11));more.tick(11);assert(more.motor(0)==20);
@@ -115,5 +115,24 @@ int controllerTests() {
  assert(more.led(0));assert(!more.led(100));assert(!more.led(180));assert(!more.led(350));assert(more.led(450));
  Controller waiting(1);waiting.begin(0);waiting.tick(10000);assert(waiting.led(10400));assert(!waiting.led(10500));assert(waiting.led(10600));assert(!waiting.led(10700));
  Controller st(1);st.begin(0);st.tick(700);assert(st.led(1300)&&st.led(1550)&&!st.led(1600));
+ // STOP always revokes motion but stale STOP does not rewind sequence/feed link.
+ Controller stop(1);stop.begin(0);
+ assert(stop.receive(command(1,STOP,200),1));assert(!stop.latched());safe(stop);
+ assert(stop.receive(command(1,HELLO,10),2));
+ assert(stop.receive(motion(1,100,-100,1700,1500,11),3));stop.tick(3);
+ assert(stop.receive(command(1,STOP,10),4));safe(stop);
+ uint8_t stbuf[24];stop.status(stbuf);assert(stbuf[8]==11);
+ stop.tick(503);assert(stop.state()==SLAVE_FAILSAFE);
+ // Heartbeat keeps link alive, not stale motor or servo outputs.
+ Controller lease(1);lease.begin(0);assert(lease.receive(command(1,HELLO,1),1));
+ assert(lease.receive(motion(1,100,-100,1000,2000,2),2));lease.tick(2);
+ assert(lease.expire(101)==EXPIRE_NONE&&lease.servo(0)==1000);
+ assert(lease.expire(102)==EXPIRE_SERVO&&!lease.servo(0)&&lease.motor(0)==100);
+ for(unsigned t=103,seq=3;t<502;t+=100,seq++)assert(lease.receive(command(1,HEARTBEAT,uint8_t(seq)),t));
+ assert(lease.expire(501)==EXPIRE_NONE);
+ assert(lease.expire(502)==EXPIRE_MOTOR);assert(lease.state()==SLAVE_ACTIVE);safe(lease);
+ assert(lease.faults()&FAULT_MOTOR_LEASE);
+ assert(lease.receive(motion(1,-100,100,0,0,7),503));lease.tick(503);assert(!lease.motor(0));
+ lease.tick(602);assert(lease.motor(0)==-100);
  puts("controller tests passed");return 0;
 }

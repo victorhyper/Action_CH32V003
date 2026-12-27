@@ -1,0 +1,21 @@
+{
+  "node_id": 2,
+  "address_7bit": "0x32",
+  "fqbn": "WCH:ch32v:CH32V00x_EVT:pnum=CH32V003F4",
+  "core": "WCH:ch32v@1.0.4",
+  "flags": "-DACTION_HSI_CLOCK=1 -DACTION_NODE_ID=2",
+  "artifacts": {
+    "ActionNode.ino.bin": {
+      "bytes": 12028,
+      "sha256": "3eb617aaa44b978119fc546d8a7a30953079d41fd3c4492f6d557fbfaf2a5a33"
+    },
+    "ActionNode.ino.hex": {
+      "bytes": 33845,
+      "sha256": "c8c1d6850de47915131fdbfa135e00a64c58fe0a2073c726b6bf7b0378691295"
+    },
+    "ActionNode.ino.elf": {
+      "bytes": 27248,
+      "sha256": "c8c953b589d9ffc8c562ca1af8529eea7904dbf63664e31c19d4544378e12012"
+    }
+  }
+}

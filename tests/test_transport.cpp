@@ -11,9 +11,16 @@ int transportTests(){
  }
  r.start();Frame other=packet(2,HELLO);for(auto b:other.bytes)r.byte(b);assert(!r.finish());assert(!r.take(out));
  for(uint8_t i=0;i<16;i++){Frame bad=h;bad.bytes[i]^=1;r.start();for(auto b:bad.bytes)r.byte(b);assert(!r.finish());}
- Frame q=packet(1,GET_STATUS);r.start();for(auto b:q.bytes)r.byte(b);assert(!r.finish());
- r.start();for(auto b:h.bytes)r.byte(b);assert(r.finish());assert(r.take(out));assert(out.bytes[4]==HELLO); // hello preempts mailbox
- r.start();for(auto b:q.bytes)r.byte(b);r.finish();r.start();for(auto b:q.bytes)r.byte(b);r.finish();assert(r.faults()&FAULT_RX_OVERFLOW);assert(r.take(out));assert(!r.take(out));
+ Frame q=packet(1,GET_STATUS);r.start();for(auto b:q.bytes)r.byte(b);assert(!r.finish());assert(!r.take(out));
+ Frame hb=packet(1,HEARTBEAT),stop=packet(1,STOP);
+ r.start();for(auto b:hb.bytes)r.byte(b);r.finish();
+ r.start();for(auto b:h.bytes)r.byte(b);assert(r.finish());assert(r.take(out));assert(out.bytes[4]==HELLO);
+ r.start();for(auto b:hb.bytes)r.byte(b);r.finish();
+ r.start();for(auto b:hb.bytes)r.byte(b);r.finish();assert(r.faults()&FAULT_RX_OVERFLOW);assert(r.take(out));assert(!r.take(out));
+ r.start();for(auto b:hb.bytes)r.byte(b);r.finish();
+ r.start();for(auto b:stop.bytes)r.byte(b);assert(r.finish()); // STOP preempts queued motion
+ r.start();for(auto b:hb.bytes)r.byte(b);r.finish();assert(r.take(out)&&out.bytes[4]==STOP);
+ r.start();for(auto b:hb.bytes)r.byte(b);r.finish();r.discard();assert(!r.take(out));
  r.start();r.byte(0xA5);r.abort();assert(!r.finish());
  puts("transport tests passed");return 0;
 }

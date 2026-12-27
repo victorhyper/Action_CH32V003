@@ -1,11 +1,14 @@
 #pragma once
 #ifndef ACTION_NODE_ID
-#define ACTION_NODE_ID 1
+#error "Select NODE A or B explicitly, or use tools/build.py"
 #endif
 #if ACTION_NODE_ID != 1 && ACTION_NODE_ID != 2
 #error "ACTION_NODE_ID must be 1 (CH32_A/U1) or 2 (CH32_B/U2)"
 #endif
-#ifndef ACTION_HSI_CLOCK
+#if !defined(ACTION_HOST_TEST) && !defined(CH32V003F4)
+#error "Action requires the CH32V003F4 target"
+#endif
+#if !defined(ACTION_HSI_CLOCK) || ACTION_HSI_CLOCK != 1
 #error "Select Action 1.1 CH32V003 in Arduino, or use tools/build.py (48MHz internal HSI required)"
 #endif
 // Production netlist 2026-09-20: U1 and U2 have identical LOCAL pad assignments.

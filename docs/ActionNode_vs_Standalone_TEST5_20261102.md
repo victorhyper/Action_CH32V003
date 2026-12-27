@@ -1,3 +1,5 @@
+> 历史记录：此文针对 2026-11-02 旧版对比，不作为 Rev10 接线或运行依据。Rev10 使用 PC6/PC7 定时器/DMA，舵机默认 0µs（不发送脉冲），无自动运动，无需飞线。以当前 hardware.md、protocol.md 为准。
+
 # ActionNode A/B：LED修订、运动实现对比与待烧录产物
 
 日期：2026-11-02。对比当前ActionNode修订3与ActionStandalone TEST5实际源码。仅本机代码／寄存器模型／编译验证；未连接或烧录CH32，未运行电机或舵机实物测试。

@@ -11,6 +11,9 @@ class ProtocolTests(unittest.TestCase):
     def test_bounds(self):
         for args in [(3,'hello',1),(1,'hello',256),(1,'set',1,[101,0]),(1,'set',1,[0,0],[1500,2001])]:
             with self.assertRaises(ValueError):encode(*args)
+    def test_motor_only_releases_servos(self):
+        f=encode(1,'set',2,[100,-100]);self.assertEqual(f[8:12],bytes(4))
+        self.assertEqual(encode(1,'set',3,[0,0],[1000,2000])[8:12],bytes([232,3,208,7]))
     def test_status(self):
         raw=bytearray([0x5A,0xA5,1,1,4,1]+[0]*18);raw[-1]=crc8(raw[:-1]);self.assertEqual(decode_status(raw)['state'],'SLAVE_ACTIVE')
         for data in (raw[:23],bytes(24)):

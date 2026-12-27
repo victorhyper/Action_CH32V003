@@ -9,7 +9,7 @@ class ProtocolTests(unittest.TestCase):
             for cmd in ('hello','heartbeat','set','stop','status','clear'):
                 f=encode(n,cmd,255);self.assertEqual(len(f),16);self.assertEqual(f[3],n);self.assertEqual(crc8(f[:15]),f[15])
     def test_bounds(self):
-        for args in [(3,'hello',1),(1,'hello',256),(1,'set',1,[26,0]),(1,'set',1,[0,0],[1500,1701])]:
+        for args in [(3,'hello',1),(1,'hello',256),(1,'set',1,[101,0]),(1,'set',1,[0,0],[1500,2001])]:
             with self.assertRaises(ValueError):encode(*args)
     def test_status(self):
         raw=bytearray([0x5A,0xA5,1,1,4,1]+[0]*18);raw[-1]=crc8(raw[:-1]);self.assertEqual(decode_status(raw)['state'],'SLAVE_ACTIVE')

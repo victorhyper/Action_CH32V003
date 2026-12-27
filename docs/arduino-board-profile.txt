@@ -67,4 +67,5 @@ action11.menu.actionnode.A=CH32_A / M1-M2 / Servo1-2 / 0x31
 action11.menu.actionnode.A.build.extra_flags=-DACTION_HSI_CLOCK=1 -DACTION_NODE_ID=1
 action11.menu.actionnode.B=CH32_B / M3-M4 / Servo3-4 / 0x32
 action11.menu.actionnode.B.build.extra_flags=-DACTION_HSI_CLOCK=1 -DACTION_NODE_ID=2
+action11.tools.WCH_linkE.upload.pattern="/usr/bin/python3" "/Users/sky/Desktop/开发板/Action_CH32V003/tools/upload.py" --openocd "{path}{cmd}" --config "{upload.config}" --elf "{build.path}/{build.project_name}.elf"
 # END ACTION11 MANAGED

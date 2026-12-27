@@ -3,6 +3,7 @@
 #include "controller.h"
 #include "transport.h"
 #include "hardware.h"
+#include "diagnostics.h"
 using namespace action;
 #ifdef ACTION_HOST_TEST
 #define ACTION_ISR
@@ -11,18 +12,56 @@ using namespace action;
 #endif
 namespace {
 Controller controller(board::NODE_ID);
+Diagnostics diagnostics;
+#ifdef ACTION_HOST_TEST
+volatile uint32_t debugData0=0,debugData1=0;
+#else
+volatile uint32_t& debugData0=*reinterpret_cast<volatile uint32_t*>(0xE00000F4);
+volatile uint32_t& debugData1=*reinterpret_cast<volatile uint32_t*>(0xE00000F8);
+#endif
 Receiver receiver(board::NODE_ID);
 volatile bool takeoverPending=false, schedulerFault=false, slaveLatched=false;
 bool clockFault=false;
 volatile uint32_t lastLoopAt=0,bootAt=0;
-volatile uint16_t servoUs[2]={1500,1500};
+volatile uint16_t servoUs[2]={};
+volatile uint32_t edgeMask=0, clearFirst=board::SERVO1, clearSecond=board::SERVO2;
 uint8_t statusPublished[STATUS_SIZE]={},statusTx[STATUS_SIZE]={};
 uint8_t txIndex=0;
 bool txMode=false;
 volatile uint16_t busFaults=0;
 constexpr uint16_t MOTOR_PERIOD=2400; // 48MHz / 2400 = 20kHz
 
+// CH32V003 RM table 8-2: TIM2 update -> DMA2, CH1 -> DMA5, CH2 -> DMA7.
+// All three requests target GPIO, so PC6/7 need no alternate-function remap.
+// Rising edge is one-shot: a stalled foreground cannot repeat a pulse forever.
+void configureEdge(DMA_Channel_TypeDef *ch,volatile uint32_t *port,volatile uint32_t *word,bool circular){
+ ch->CFGR=0;
+ ch->PADDR=reinterpret_cast<uintptr_t>(port);
+ ch->MADDR=reinterpret_cast<uintptr_t>(word);
+ ch->CNTR=circular?1:0;
+ ch->CFGR=DMA_CFGR1_DIR|DMA_CFGR1_MSIZE_1|DMA_CFGR1_PSIZE_1|
+          (circular?(DMA_CFGR1_CIRC|DMA_CFGR1_EN):0);
+}
+void disarm(){
+ DMA1_Channel2->CFGR&=~DMA_CFGR1_EN;
+ edgeMask=0;
+}
+void stageServos(){
+ // Only update both compares in the quiet part of the current frame.
+ disarm();
+ if(!slaveLatched||takeoverPending||schedulerFault||clockFault)return;
+ if(TIM2->CNT<3000 || TIM2->CNT>19500)return;
+ uint16_t a=servoUs[0],b=servoUs[1];
+ if(!a&&!b)return;
+ TIM2->CH1CVR=a?a:1500;
+ TIM2->CH2CVR=b?b:1500;
+ edgeMask=(a?board::SERVO1:0)|(b?board::SERVO2:0);
+ DMA1_Channel2->CNTR=1;
+ DMA1_Channel2->CFGR|=DMA_CFGR1_EN;
+}
 void fastStop(){
+ disarm();
+ GPIOC->BCR=board::SERVO1|board::SERVO2;
  TIM1->BDTR&=~TIM_MOE;
  TIM1->CH1CVR=TIM1->CH2CVR=TIM1->CH3CVR=TIM1->CH4CVR=0;
  servoUs[0]=servoUs[1]=SAFE_SERVO_US;
@@ -56,11 +95,16 @@ void pwmInit(){
  gpio(GPIOC,board::MOTOR2_IN1|board::MOTOR2_IN2,GPIO_Mode_AF_PP);
  TIM_CtrlPWMOutputs(TIM1,ENABLE);TIM_Cmd(TIM1,ENABLE);
  timer.TIM_Period=19999;timer.TIM_Prescaler=47;TIM_TimeBaseInit(TIM2,&timer);
- TIM2->CH1CVR=1500;TIM2->CH2CVR=1500;TIM2->CH3CVR=1000;
+ RCC_AHBPeriphClockCmd(RCC_AHBPeriph_DMA1,ENABLE);
+ configureEdge(DMA1_Channel2,&GPIOC->BSHR,&edgeMask,false);
+ configureEdge(DMA1_Channel5,&GPIOC->BCR,&clearFirst,true);
+ configureEdge(DMA1_Channel7,&GPIOC->BCR,&clearSecond,true);
+ TIM2->CH1CVR=1500;TIM2->CH2CVR=1500;TIM2->CH3CVR=500;
+ TIM2->DMAINTENR|=TIM_DMA_Update|TIM_DMA_CC1|TIM_DMA_CC2;
  TIM_ClearITPendingBit(TIM2,TIM_IT_Update|TIM_IT_CC1|TIM_IT_CC2|TIM_IT_CC3);
- TIM_ITConfig(TIM2,TIM_IT_Update|TIM_IT_CC1|TIM_IT_CC2|TIM_IT_CC3,ENABLE);
+ TIM_ITConfig(TIM2,TIM_IT_CC3,ENABLE);
  NVIC_SetPriority(TIM2_IRQn,0x00);NVIC_EnableIRQ(TIM2_IRQn);
- NVIC_SetPriority(SysTicK_IRQn,0x00); // timebase must not starve under I2C traffic
+ NVIC_SetPriority(SysTicK_IRQn,0x00);
  TIM_Cmd(TIM2,ENABLE);
 }
 void i2cInit(){
@@ -84,6 +128,10 @@ void applyOutputs(uint32_t now){
  TIM1->CH3CVR=m1>0?uint16_t(m1)*24:0;TIM1->CH4CVR=m1<0?uint16_t(-m1)*24:0;
  TIM1->BDTR|=TIM_MOE;
  servoUs[0]=controller.servo(0);servoUs[1]=controller.servo(1);
+ // Suppress a previously armed rise even when STOP arrives just before wrap.
+ if(!servoUs[0]&&!servoUs[1])disarm();
+ else if(!servoUs[0])edgeMask&=~uint32_t(board::SERVO1);
+ else if(!servoUs[1])edgeMask&=~uint32_t(board::SERVO2);
 }
 }
 uint16_t __attribute__((weak)) actionHardwareFaults(){return 0;}
@@ -98,6 +146,7 @@ void actionSetup(){
  clockFault=SystemCoreClock!=48000000||(RCC->CFGR0&(3u<<16))!=0;
  if(clockFault){controller.setHardwareFault(FAULT_CLOCK,now);fastStop();}
  controller.status(statusPublished);i2cInit();
+ diagnostics.begin(debugData0);diagnostics.observe(now,statusPublished);
 }
 void actionLoop(){
  const uint32_t now=millis();
@@ -111,12 +160,17 @@ void actionLoop(){
  controller.clearHardwareInput();
  if(activeFault||schedulerFault||clockFault)controller.setHardwareFault(activeFault|(schedulerFault?FAULT_SCHEDULER:0)|(clockFault?FAULT_CLOCK:0),now);
  Frame f;
- if(receiver.take(f)){controller.receive(f,now);takeoverPending=false;}
+ if(receiver.take(f)){
+  controller.receive(f,now);takeoverPending=false;
+
+ }
  controller.tick(now);slaveLatched=controller.latched();
  applyOutputs(now);
  if(controller.led(now))GPIOC->BCR=board::LED;else GPIOC->BSHR=board::LED;
  controller.status(statusPublished);
  interrupts();
+
+ diagnostics.observe(now,statusPublished);diagnostics.poll(debugData0,debugData1);
 }
 extern "C" void TIM2_IRQHandler(void) ACTION_ISR;
 extern "C" void TIM2_IRQHandler(void){
@@ -125,16 +179,10 @@ extern "C" void TIM2_IRQHandler(void){
  if(flags&TIM_IT_CC3){
   uint16_t next=TIM2->CH3CVR+1000;if(next>=20000)next-=20000;TIM2->CH3CVR=next;
   const uint32_t now=millis();
-  if(uint32_t(now-lastLoopAt)>=50){schedulerFault=true;fastStop();}
+  if(uint32_t(now-lastLoopAt)>=50 || (DMA1->INTFR&(DMA1_FLAG_TE2|DMA1_FLAG_TE5|DMA1_FLAG_TE7))){schedulerFault=true;fastStop();}
   if(!slaveLatched&&uint32_t(now-bootAt)>=SELFTEST_LIMIT_MS)fastStop();
+  if(next==19500)stageServos();
  }
- if(flags&TIM_IT_Update){
-  TIM2->CH1CVR=servoUs[0];TIM2->CH2CVR=servoUs[1];
-  if(!clockFault)GPIOC->BSHR=board::SERVO1|board::SERVO2;
-  else GPIOC->BCR=board::SERVO1|board::SERVO2;
- }
- if(flags&TIM_IT_CC1)GPIOC->BCR=board::SERVO1;
- if(flags&TIM_IT_CC2)GPIOC->BCR=board::SERVO2;
 }
 extern "C" void I2C1_EV_IRQHandler(void) ACTION_ISR;
 extern "C" void I2C1_EV_IRQHandler(void){

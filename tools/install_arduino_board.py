@@ -19,6 +19,7 @@ lines.extend([
 'action11.menu.actionnode.A.build.extra_flags=-DACTION_HSI_CLOCK=1 -DACTION_NODE_ID=1',
 'action11.menu.actionnode.B=CH32_B / M3-M4 / Servo3-4 / 0x32',
 'action11.menu.actionnode.B.build.extra_flags=-DACTION_HSI_CLOCK=1 -DACTION_NODE_ID=2',
+f'action11.tools.WCH_linkE.upload.pattern="/usr/bin/python3" "{ROOT / "tools/upload.py"}" --openocd "{{path}}{{cmd}}" --config "{{upload.config}}" --elf "{{build.path}}/{{build.project_name}}.elf"',
 '# END ACTION11 MANAGED'])
 path=CORE/'boards.local.txt'
 old=path.read_text() if path.exists() else ''

@@ -15,8 +15,8 @@ def encode(node,command,seq,motors=(0,0),servos=(1500,1500)):
     if command not in COMMANDS:raise ValueError('unknown command')
     frame=bytearray([0xA5,0x5A,1,node,COMMANDS[command],seq]+[0]*10)
     if command=='set':
-        if len(motors)!=2 or any(not -25<=m<=25 for m in motors):raise ValueError('motors must be -25..25 percent')
-        if len(servos)!=2 or any(not 1300<=s<=1700 for s in servos):raise ValueError('servos must be 1300..1700 us')
+        if len(motors)!=2 or any(not -100<=m<=100 for m in motors):raise ValueError('motors must be -100..100 percent')
+        if len(servos)!=2 or any(s!=0 and not 1000<=s<=2000 for s in servos):raise ValueError('servos must be 0 or 1000..2000 us')
         frame[6:12]=struct.pack('<bbHH',*motors,*servos)
     frame[15]=crc8(frame[:15]);return bytes(frame)
 

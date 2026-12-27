@@ -1,0 +1,12 @@
+# macOS
+.DS_Store
+# 构建产物
+output/
+log/
+build/
+*.profraw
+*.profdata
+*.dSYM/
+# Python 缓存
+__pycache__/
+*.pyc
